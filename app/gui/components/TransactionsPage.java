@@ -1,85 +1,114 @@
 package src.app.gui.components;
 
+import src.app.controllers.TransactionController;
+import src.app.enums.AccountType;
+import src.app.models.Account;
+import src.app.models.Transaction;
+
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import java.awt.*;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.List;
 
 public class TransactionsPage extends JPanel {
 
+    private TransactionController controller = new TransactionController();
+    private TransactionTable table = null;
+
+
     public TransactionsPage() {
+        controller.getListBasedOnState();
+
+        controller.onUpdate(() -> {
+            controller.getListBasedOnState();
+            table.setList(controller.getControlledList());
+            table.repaint();
+            table.revalidate();
+        });
+
+        table = new TransactionTable(controller.getControlledList());
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        ArrayList<String> columns = new ArrayList<>();
-        columns.add("Name");
-        columns.add("Age");
-
-        ArrayList<ArrayList<Object>> rows = new ArrayList<>();
-        ArrayList<Object> row1 = new ArrayList<>();
-        row1.add("Alice");
-        row1.add(25);
-        ArrayList<Object> row2 = new ArrayList<>();
-        row2.add("Bob");
-        row2.add(30);
-
-        rows.add(row1);
-        rows.add(row2);
-
-        Table table = new Table(rows, columns);
         JScrollPane scrollPane = new JScrollPane(table);
         add(scrollPane);
     }
 }
 
-// idk
-class Table extends JTable {
+class TransactionTable extends JTable {
 
-    private MyTableModel tableModel;
+    private TransactionTableModel tableModel;
 
-    public Table(ArrayList<ArrayList<Object>> data, ArrayList<String> columnNames) {
-        tableModel = new MyTableModel(data, columnNames);
+    public TransactionTable(List<Transaction> transactionList) {
+        tableModel = new TransactionTableModel(transactionList);
         this.setModel(tableModel);
+        setRowHeight(50);
+        tableHeader.setFont(new Font("Arial", Font.BOLD, 20));
+        setFont(new Font("Arial", Font.PLAIN, 16));
     }
 
-    // Custom TableModel class
-    private class MyTableModel extends AbstractTableModel {
-        private final ArrayList<ArrayList<Object>> data;
-        private final ArrayList<String> columnNames;
+    public TransactionTableModel getTableModel() {
+        return tableModel;
+    }
 
-        // Constructor
-        public MyTableModel(ArrayList<ArrayList<Object>> data, ArrayList<String> columnNames) {
-            this.data = data;
-            this.columnNames = columnNames;
+    public void setList(List<Transaction> l) {
+        tableModel.setTransactionList(l);
+    }
+
+    private static class TransactionTableModel extends AbstractTableModel {
+        private  List<Transaction> transactionList;
+        private final String[] columnNames = {"Date", "Description", "Debit", "Credit", "Amount"};
+
+        public TransactionTableModel(List<Transaction> transactionList) {
+            this.transactionList = transactionList;
+        }
+
+        public void setTransactionList(List<Transaction> transactionList) {
+            this.transactionList = transactionList;
         }
 
         @Override
         public int getRowCount() {
-            return data.size();
+            return transactionList.size();
         }
 
         @Override
         public int getColumnCount() {
-            return columnNames.size();
+            return columnNames.length;
         }
 
         @Override
         public String getColumnName(int column) {
-            return columnNames.get(column);
+            return columnNames[column];
         }
 
         @Override
         public Object getValueAt(int rowIndex, int columnIndex) {
-            return data.get(rowIndex).get(columnIndex);
-        }
+            Transaction transaction = transactionList.get(rowIndex);
+            switch (columnIndex) {
+                case 0:
+                    return transaction.getDate();
+                case 1:
+                    return transaction.getDescription();
+                case 2:
+                   String debit = transaction.getDebitAccount().getAccount();
+                   return debit.replaceAll("\\s*\\[.*\\]", "");
+                case 3:
+                    String credit = transaction.getCreditAccount().getAccount();
+                    return credit.replaceAll("\\s*\\[.*\\]", "");
+                case 4:
+                    return transaction.getAmount();
 
-        @Override
-        public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
+                    default:
+                    return null;
+            }
         }
 
         @Override
         public boolean isCellEditable(int rowIndex, int columnIndex) {
             return false;
         }
+
     }
 }

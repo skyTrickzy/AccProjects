@@ -1,31 +1,36 @@
 package src.app.controllers;
 
 import src.app.enums.AccountType;
+import src.app.enums.ListType;
 import src.app.interfaces.Observer;
+import src.app.interfaces.Repaint;
 import src.app.models.Account;
 import src.app.models.Event;
+import src.app.models.Executors;
 import src.app.models.Transaction;
 
+import javax.swing.table.AbstractTableModel;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class TransactionController implements Observer {
 
+    private Executors executors = new Executors();
     /// identifier
     private Map<String, AccountType> accountTypeMap;
 
     private static List<Transaction> transactionList = new ArrayList<>();
-    private static List<Transaction> debitGroup = new ArrayList<>();
-    private static List<Transaction> creditGroup = new ArrayList<>();
 
+    private List<Transaction> controlledList;
+
+    private ListType type = ListType.SORTED;
 
     public TransactionController() {
+            getTransactionList();
+
             accountTypeMap = new HashMap<>();
-            accountTypeMap.put("Cash [ASSET]", AccountType.ASSET);
-            accountTypeMap.put("Inventory [ASSET]", AccountType.ASSET);
+            accountTypeMap.put("Cash [Asset]", AccountType.ASSET);
+            accountTypeMap.put("Inventory [Asset]", AccountType.ASSET);
     }
 
     @Override
@@ -41,7 +46,9 @@ public class TransactionController implements Observer {
         Account debitAccount = null;
         Account creditAccount = null;
 
+
         if (accountTypeMap.containsKey(debit)) {
+            System.out.println(debit);
             AccountType debitType = accountTypeMap.get(debit);
             debitAccount = new Account(debit, debitType);
         }
@@ -55,25 +62,34 @@ public class TransactionController implements Observer {
         transactionList.add(transaction);
     }
 
-    public List<Transaction> filterByAccountType(AccountType type) {
-        // returns a list depending on the account type
-
-        return null;
+    public List<Transaction> getControlledList() {
+        return controlledList;
     }
 
-    public List<Transaction> filterByAccount(String acc) {
-        // should return a list of specific account
-        // this is useful if you want to get all the accounts and calculate
-        return null;
-    }
+    public void getListBasedOnState() {
+        switch (type) {
+            case ListType.SORTED -> {
+                List<Transaction> tmp = DeepCopy(transactionList);
+                tmp.sort(Comparator.comparing(Transaction::getDate).reversed());
+                controlledList = tmp;
+            }
+        }
+   }
 
-    public List<Transaction> sortedListByDate() {
-        // optional
-        return null;
-    }
+   public List<Transaction> DeepCopy(List<Transaction> transactionList) {
+       List<Transaction> copiedList = new ArrayList<>();
+       for (Transaction t : transactionList) {
+           copiedList.add(new Transaction(t.getID(), t.getDate(), t.getDescription(), t.getDebitAccount(), t.getCreditAccount(), (int) t.getAmount()));
+       }
+       return copiedList;
+   }
 
     public List<Transaction> getTransactionList() {
         return transactionList;
+    }
+
+    public void onUpdate(Repaint repaint) {
+        executors.add(repaint);
     }
 }
     

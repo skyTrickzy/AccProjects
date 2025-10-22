@@ -3,14 +3,14 @@ package src.app.models;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public class Transaction {
+public class Transaction implements Cloneable {
     private LocalDate date;
     private String description;
     private Account debitAccount;
     private Account creditAccount;
     private double amount;
 
-    private final String ID = UUID.randomUUID().toString();
+    private String ID;
 
     public Transaction(
             LocalDate date,
@@ -25,7 +25,25 @@ public class Transaction {
         this.creditAccount = creditAccount;
         this.debitAccount = debitAccount;
         this.amount = amount;
+        ID = UUID.randomUUID().toString();
 
+    }
+
+    public Transaction(
+            String ID,
+            LocalDate date,
+            String description,
+            Account debitAccount,
+            Account creditAccount,
+            int amount
+    )
+    {
+        this.ID = ID;
+        this.date = date;
+        this.description = description;
+        this.creditAccount = creditAccount;
+        this.debitAccount = debitAccount;
+        this.amount = amount;
     }
 
     public LocalDate getDate() {

@@ -1,6 +1,7 @@
 package src.app.gui.components;
 
 import src.app.controllers.TransactionController;
+import src.app.models.Executors;
 import src.app.utils.Constants;
 
 import javax.swing.*;
@@ -29,6 +30,8 @@ public class TransactionCreatorPage extends JPanel{
     // unfinished
     private void onClickEvent() {
 
+        Executors executors = new Executors();
+
         String dateStr = date.getText();
         String descStr = desc.getText();
         String selectedDebit = (String) debitAccount.getSelectedItem();
@@ -44,6 +47,8 @@ public class TransactionCreatorPage extends JPanel{
         catch (Exception e) {
             System.out.println(e);
         }
+
+        executors.execute();
 
         // transcationController.add(date, description, debit, credit, amount);
         // "CASH" is the debit and "INVENTORY ASSET" to credit, Controller handles the what type of
